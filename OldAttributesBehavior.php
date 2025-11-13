@@ -2,8 +2,8 @@
 namespace app\models\general;
 
 /**
- *  Поведение для отслеживания оригинальных значений атрибутов модели CActiveRecord.
- * Предоставляет функциональность, аналогичную _oldAttributes в {@see https://www.yiiframework.com/doc/api/2 Yii2}.
+ * Поведение для отслеживания оригинальных значений атрибутов модели CActiveRecord.
+ * Предоставляет функциональность, аналогичную _oldAttributes в {@see https://www.yiiframework.com/doc/api/2.0/yii-db-baseactiverecord#$oldAttributes-detail Yii2}.
  *
  * @property \CActiveRecord $owner Модель, к которой подключено поведение
  * @author Konstantin Zosimenko <pivasikkost@gmail.com>
@@ -14,8 +14,16 @@ class OldAttributesBehavior extends \CActiveRecordBehavior
 
 	public function afterFind($event): void
 	{
+		// Сохраняем старые значения после загрузки из БД
 		$this->_oldAttributes = $this->getOwner()->getAttributes();
 		parent::afterFind($event);
+	}
+
+	public function afterSave($event)
+	{
+		// После успешного сохранения синхронизируем старые атрибуты
+		$this->_oldAttributes = $this->getOwner()->getAttributes();
+		parent::afterSave($event);
 	}
 
 	public function getOldAttributes(): array
