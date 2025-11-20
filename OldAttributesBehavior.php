@@ -12,6 +12,23 @@ class OldAttributesBehavior extends \CActiveRecordBehavior
 {
 	private $_oldAttributes = [];
 
+	/**
+	 * @param \CActiveRecord $owner Компонент, к которому прикрепляется поведение
+	 * @throws \CException
+	 */
+	public function attach($owner)
+	{
+		$propertyName = '_oldAttributes';
+		if (property_exists($owner, $propertyName)) {
+			throw new \CException(
+				'Unable to attach behavior '.self::class
+				."\n".get_class($owner)." already have \$$propertyName property"
+			);
+		}
+
+		parent::attach($owner);
+	}
+
 	public function afterFind($event): void
 	{
 		// Сохраняем старые значения после загрузки из БД
